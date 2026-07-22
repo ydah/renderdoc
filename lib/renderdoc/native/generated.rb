@@ -67,35 +67,87 @@ module RenderDoc
     }.freeze
 
     CAPTURE_OPTIONS = {
-      allow_vsync: 0,
-      allow_fullscreen: 1,
-      api_validation: 2,
-      debug_device_mode: 2,
-      capture_callstacks: 3,
-      capture_callstacks_only_draws: 4,
-      capture_callstacks_only_actions: 4,
-      delay_for_debugger: 5,
-      verify_buffer_access: 6,
-      verify_map_writes: 6,
-      hook_into_children: 7,
-      ref_all_resources: 8,
-      save_all_initials: 9,
-      capture_all_cmd_lists: 10,
-      debug_output_mute: 11,
-      allow_unsupported_vendor_extensions: 12
+      :allow_vsync => 0,
+      :allow_fullscreen => 1,
+      :api_validation => 2,
+      :debug_device_mode => 2,
+      :capture_callstacks => 3,
+      :capture_callstacks_only_draws => 4,
+      :capture_callstacks_only_actions => 4,
+      :delay_for_debugger => 5,
+      :verify_buffer_access => 6,
+      :verify_map_writes => 6,
+      :hook_into_children => 7,
+      :ref_all_resources => 8,
+      :save_all_initials => 9,
+      :capture_all_cmd_lists => 10,
+      :debug_output_mute => 11,
+      :allow_unsupported_vendor_extensions => 12
     }.freeze
 
-    INPUT_BUTTONS = begin
-      printable = ("0".."9").to_h { |key| [key.to_sym, key.ord] }
-      printable.merge!(("a".."z").to_h { |key| [key.to_sym, key.upcase.ord] })
-
-      special = %i[
-        divide multiply subtract plus
-        f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12
-        home end insert delete page_up page_down backspace tab print_screen pause
-      ].each_with_index.to_h { |key, index| [key, 0x101 + index] }
-
-      printable.merge(special).freeze
-    end
+    INPUT_BUTTONS = {
+      :"0" => 48,
+      :"1" => 49,
+      :"2" => 50,
+      :"3" => 51,
+      :"4" => 52,
+      :"5" => 53,
+      :"6" => 54,
+      :"7" => 55,
+      :"8" => 56,
+      :"9" => 57,
+      :a => 65,
+      :b => 66,
+      :c => 67,
+      :d => 68,
+      :e => 69,
+      :f => 70,
+      :g => 71,
+      :h => 72,
+      :i => 73,
+      :j => 74,
+      :k => 75,
+      :l => 76,
+      :m => 77,
+      :n => 78,
+      :o => 79,
+      :p => 80,
+      :q => 81,
+      :r => 82,
+      :s => 83,
+      :t => 84,
+      :u => 85,
+      :v => 86,
+      :w => 87,
+      :x => 88,
+      :y => 89,
+      :z => 90,
+      :divide => 257,
+      :multiply => 258,
+      :subtract => 259,
+      :plus => 260,
+      :f1 => 261,
+      :f2 => 262,
+      :f3 => 263,
+      :f4 => 264,
+      :f5 => 265,
+      :f6 => 266,
+      :f7 => 267,
+      :f8 => 268,
+      :f9 => 269,
+      :f10 => 270,
+      :f11 => 271,
+      :f12 => 272,
+      :home => 273,
+      :end => 274,
+      :insert => 275,
+      :delete => 276,
+      :page_up => 277,
+      :page_down => 278,
+      :backspace => 279,
+      :tab => 280,
+      :print_screen => 281,
+      :pause => 282
+    }.freeze
   end
 end

@@ -17,6 +17,9 @@ jobs:
     strategy:
       matrix:
         ruby:
+          - '3.2'
+          - '3.3'
+          - '3.4'
           - '4.0'
 
     steps:
@@ -30,3 +33,41 @@ jobs:
           bundler-cache: true
       - name: Run the default task
         run: bundle exec rake
+
+  renderdoc:
+    runs-on: ubuntu-24.04
+    name: RenderDoc integration
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      RENDERDOC_INTEGRATION: '1'
+      RENDERDOC_VERSION: '1.44'
+      RENDERDOC_SHA256: f1a6b3b28b03237d14b17178db91a5babe5de503d43fc32d5bef05be6e76cb18
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+      - name: Install software OpenGL dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libsdl2-dev libgl1-mesa-dev xvfb
+      - name: Install RenderDoc
+        run: |
+          archive="$RUNNER_TEMP/renderdoc.tar.gz"
+          curl --fail --silent --show-error --location \
+            "https://renderdoc.org/stable/$RENDERDOC_VERSION/renderdoc_$RENDERDOC_VERSION.tar.gz" \
+            --output "$archive"
+          echo "$RENDERDOC_SHA256  $archive" | sha256sum --check
+          tar --extract --gzip --file "$archive" --directory "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/renderdoc_$RENDERDOC_VERSION/bin" >> "$GITHUB_PATH"
+      - name: Capture a software-rendered frame
+        run: >-
+          xvfb-run -a renderdoccmd capture --opt-hook-children --wait-for-exit
+          --working-dir "$GITHUB_WORKSPACE"
+          ruby -rbundler/setup -S rspec
+          spec/integration/renderdoc_spec.rb --tag renderdoc

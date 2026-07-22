@@ -38,7 +38,8 @@ module RenderDoc
       end
 
       def report_capture(example, captures_before)
-        capture = @renderdoc.captures.drop(captures_before).last || @renderdoc.captures.last
+        captures = @renderdoc.captures
+        capture = captures.drop(captures_before).last || captures.last
         message = capture ? "RenderDoc capture: #{capture.path}" : "RenderDoc capture completed"
         example.reporter.message(message)
       end

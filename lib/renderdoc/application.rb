@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "thread"
+require "time"
 
 require_relative "capture"
 require_relative "configuration"
@@ -81,7 +82,10 @@ module RenderDoc
     end
 
     def capture_path_template=(path)
-      with_api(default: false) { |api| api.call(:SetCaptureFilePathTemplate, String(path)); true }
+      with_api(default: false) do |api|
+        api.call(:SetCaptureFilePathTemplate, String(path))
+        true
+      end
     end
 
     def captures
@@ -105,7 +109,10 @@ module RenderDoc
     end
 
     def comments=(comments)
-      with_api(default: false) { |api| api.call(:SetCaptureFileComments, nil, String(comments)); true }
+      with_api(default: false) do |api|
+        api.call(:SetCaptureFileComments, nil, String(comments))
+        true
+      end
     end
 
     def set_capture_comments(comments, path: nil)
@@ -123,6 +130,7 @@ module RenderDoc
 
       @api_mutex.synchronize do
         return @api if @api
+        raise @version_error if @version_error
 
         @api = @loader.load
       rescue VersionError => error
@@ -179,6 +187,5 @@ module RenderDoc
 
       Capture.new(path: buffer.read_string, timestamp: Time.at(timestamp.read_uint64).utc)
     end
-
   end
 end

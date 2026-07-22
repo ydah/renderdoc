@@ -3,8 +3,23 @@
 RSpec.describe RenderDoc::Native do
   describe RenderDoc::Native::APITable do
     it "matches the pointer layout of RENDERDOC_API_1_6_0" do
+      expected_fields = %i[
+        GetAPIVersion
+        SetCaptureOptionU32 SetCaptureOptionF32
+        GetCaptureOptionU32 GetCaptureOptionF32
+        SetFocusToggleKeys SetCaptureKeys
+        GetOverlayBits MaskOverlayBits
+        RemoveHooks UnloadCrashHandler
+        SetCaptureFilePathTemplate GetCaptureFilePathTemplate
+        GetNumCaptures GetCapture TriggerCapture
+        IsTargetControlConnected LaunchReplayUI SetActiveWindow
+        StartFrameCapture IsFrameCapturing EndFrameCapture
+        TriggerMultiFrameCapture SetCaptureFileComments DiscardFrameCapture
+        ShowReplayUI SetCaptureTitle
+      ]
       pointer_size = FFI.type_size(:pointer)
 
+      expect(RenderDoc::Native::API_TABLE_FIELDS).to eq(expected_fields)
       expect(described_class.size).to eq(27 * pointer_size)
       RenderDoc::Native::API_TABLE_FIELDS.each_with_index do |field, index|
         expect(described_class.offset_of(field)).to eq(index * pointer_size)
