@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
-module Renderdoc
+module RenderDoc
   VERSION = "0.1.0"
 end

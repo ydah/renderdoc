@@ -1,11 +1,7 @@
 # frozen_string_literal: true
 
-RSpec.describe Renderdoc do
+RSpec.describe RenderDoc do
   it "has a version number" do
-    expect(Renderdoc::VERSION).not_to be nil
-  end
-
-  it "does something useful" do
-    expect(false).to eq(true)
+    expect(RenderDoc::VERSION).to eq("0.1.0")
   end
 end

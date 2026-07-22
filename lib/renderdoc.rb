@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 require_relative "renderdoc/version"
+require_relative "renderdoc/errors"
+require_relative "renderdoc/native"
 
-module Renderdoc
-  class Error < StandardError; end
-  # Your code goes here...
+module RenderDoc
 end
