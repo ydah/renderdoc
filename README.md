@@ -1,36 +1,70 @@
 # RenderDoc for Ruby
 
-`renderdoc` exposes RenderDoc's in-application API to Ruby through FFI. It lets a renderer capture a precise block of GPU work, schedule future frame captures, annotate captures, and launch the replay UI without bundling RenderDoc itself.
+[![Ruby](https://github.com/ydah/renderdoc/actions/workflows/main.yml/badge.svg)](https://github.com/ydah/renderdoc/actions/workflows/main.yml)
 
-The gem requires Ruby 3.2 or newer, `ffi`, and RenderDoc with in-application API 1.6.0 or newer.
+`renderdoc` provides Ruby bindings for [RenderDoc](https://renderdoc.org/)'s in-application API. Use it to capture a specific block of GPU work, schedule frame captures, annotate captures, and open the replay UI from a Ruby application.
+
+The gem binds to RenderDoc but does not bundle, load, or inject RenderDoc itself.
+
+## Requirements
+
+- Ruby 3.2 or newer
+- RenderDoc with in-application API 1.6.0 or newer
+- Linux or Windows
+
+The only runtime gem dependency is [`ffi`](https://github.com/ffi/ffi), which Bundler installs automatically. RenderDoc does not officially support macOS, so `RenderDoc.available?` always returns `false` there. Use Xcode GPU Frame Capture for Metal applications.
 
 ## Installation
 
-Add the gem to your bundle:
+Add the gem to your `Gemfile`:
 
 ```ruby
 gem "renderdoc"
 ```
 
-Then run `bundle install`.
+Until the first RubyGems release, install it directly from GitHub:
 
-RenderDoc must already be loaded into the Ruby process. Launch the application from the RenderDoc UI, or on Linux preload the library:
+```ruby
+gem "renderdoc", github: "ydah/renderdoc"
+```
+
+Then run:
+
+```sh
+bundle install
+```
+
+## Loading RenderDoc
+
+`ffi` lets Ruby call native functions; it does not place `librenderdoc.so` or `renderdoc.dll` in the process. The RenderDoc library must already be loaded before this gem can use its API.
+
+| Platform | How to load RenderDoc |
+|---|---|
+| Linux | Launch the application from RenderDoc, or use `LD_PRELOAD` |
+| Windows | Launch the application from RenderDoc so `renderdoc.dll` is injected |
+| macOS | Unsupported by RenderDoc |
+
+For a direct Linux launch:
 
 ```sh
 LD_PRELOAD=librenderdoc.so bundle exec ruby app.rb
 ```
 
-On Windows, launch the application from RenderDoc so `renderdoc.dll` is present in the process. RenderDoc does not officially support macOS; `RenderDoc.available?` therefore returns `false` there. For Metal applications, use Xcode GPU Frame Capture.
+Use an absolute library path if `librenderdoc.so` is not on the dynamic loader's search path:
 
-The gem only looks up an existing module. Requiring it never loads or injects RenderDoc by itself.
+```sh
+LD_PRELOAD=/path/to/librenderdoc.so bundle exec ruby app.rb
+```
 
-## Capturing frames
+When the application is launched from the RenderDoc UI, do not also set `LD_PRELOAD`. Requiring this gem without RenderDoc attached is safe: `RenderDoc.available?` returns `false`.
+
+## Quick start
 
 ```ruby
 require "renderdoc"
 
 if RenderDoc.available?
-  RenderDoc.capture_path_template = "captures/stagecraft"
+  RenderDoc.capture_path_template = "captures/my_app"
 
   RenderDoc.capture(title: "Bloom pass") do
     renderer.render(scene, camera)
@@ -38,28 +72,36 @@ if RenderDoc.available?
 end
 ```
 
-`capture` returns the block result. If the block raises, it calls `DiscardFrameCapture` and re-raises the original exception. RenderDoc rejects nested or overlapping captures:
+`RenderDoc.capture` returns the block's result. If the block raises an exception, the gem discards the capture and re-raises the original exception. Nested and overlapping captures raise `RenderDoc::CaptureError`.
+
+## Capturing frames
+
+### Capture a block
+
+By default, RenderDoc uses wildcard device and window pointers. Supply native pointers when a particular device or window must be selected:
 
 ```ruby
-RenderDoc.capture(device: device_pointer, window: native_window_pointer) do
+RenderDoc.capture(device: device_pointer, window: window_pointer) do
   renderer.render(scene, camera)
 end
 ```
 
-Pass `nil` for either pointer to use RenderDoc's wildcard matching. For Vulkan, pass the dispatch-table pointer described by `RENDERDOC_DEVICEPOINTER_FROM_VKINSTANCE`, not the `VkInstance` handle itself.
+For Vulkan, `device` must be the dispatch-table pointer described by `RENDERDOC_DEVICEPOINTER_FROM_VKINSTANCE`, not the `VkInstance` handle itself.
 
-To capture upcoming frames without changing the render loop:
+### Trigger upcoming frames
+
+Schedule one or more captures without wrapping render code:
 
 ```ruby
 RenderDoc.trigger_capture
 RenderDoc.trigger_capture(frames: 3)
 ```
 
-## Captures and the replay UI
+## Captures and replay UI
 
 ```ruby
 RenderDoc.api_version
-# => [1, 6, 0] (or a newer compatible version)
+# => [1, 6, 0] or a newer compatible version
 
 RenderDoc.captures.each do |capture|
   puts "#{capture.path} at #{capture.timestamp.iso8601}"
@@ -72,7 +114,7 @@ pid = RenderDoc.launch_replay_ui(connect: true)
 RenderDoc.show_replay_ui if RenderDoc.target_control_connected?
 ```
 
-`Capture#timestamp` is a UTC `Time`. Capture paths are UTF-8 strings reported by RenderDoc; a listed file may have been deleted later from the UI.
+`Capture#timestamp` is a UTC `Time`. Paths are UTF-8 strings reported by RenderDoc; a listed capture may have been deleted after it was recorded.
 
 ## Options, overlay, and keys
 
@@ -86,11 +128,11 @@ RenderDoc.option(:delay_for_debugger, 3)
 RenderDoc.option_value(:api_validation)
 ```
 
-Options from the API 1.6.0 header are accepted in snake case. Input buttons include `:f1` through `:f12`, letters, digits, navigation keys, `:print_screen`, and `:pause`. Unknown symbols and invalid values raise `ArgumentError` before entering FFI.
+Option names from the API 1.6.0 header are accepted in snake case. Input buttons include function keys, letters, digits, navigation keys, `:print_screen`, and `:pause`. Unknown names and invalid values raise `ArgumentError` before entering FFI.
 
-## Behavior when RenderDoc is absent
+## Running without RenderDoc
 
-Calls other than `available?` raise `RenderDoc::NotAttachedError` by default. Applications that treat capture support as entirely optional can opt into no-op behavior:
+By default, API calls other than `available?` raise `RenderDoc::NotAttachedError` when RenderDoc is absent. Applications where capture support is entirely optional can enable no-op behavior:
 
 ```ruby
 RenderDoc.configure(unavailable: :noop)
@@ -100,11 +142,15 @@ RenderDoc.trigger_capture                            # => false
 RenderDoc.captures                                   # => []
 ```
 
-An attached RenderDoc version that cannot provide API 1.6.0 raises `RenderDoc::VersionError`. A failed `EndFrameCapture` raises `RenderDoc::CaptureError`.
+| Error | Meaning |
+|---|---|
+| `RenderDoc::NotAttachedError` | RenderDoc is not loaded in the process |
+| `RenderDoc::VersionError` | The loaded RenderDoc cannot provide API 1.6.0 |
+| `RenderDoc::CaptureError` | A capture failed or another capture is in progress |
 
-## stagecraft integration
+## Frame-loop integration
 
-`FrameTrigger` parses `STAGECRAFT_RENDERDOC=frame:N` and fires once. A frame loop can soft-require this gem and keep working when it is not installed:
+`RenderDoc::FrameTrigger` parses `STAGECRAFT_RENDERDOC=frame:N` and triggers exactly once. A frame loop such as stagecraft's can soft-require the gem and continue working when it is not installed:
 
 ```ruby
 begin
@@ -122,17 +168,17 @@ loop do
 end
 ```
 
-Run it through RenderDoc with, for example, `STAGECRAFT_RENDERDOC=frame:120`.
+For example, set `STAGECRAFT_RENDERDOC=frame:120` before launching the application through RenderDoc to capture frame 120.
 
 ## RSpec failure captures
 
-Require the optional integration from the spec helper:
+Require the optional integration from `spec_helper.rb`:
 
 ```ruby
 require "renderdoc/rspec"
 ```
 
-Then tag examples whose scene can safely be rendered a second time:
+Tag examples whose render work can safely run a second time:
 
 ```ruby
 it "renders the bloom pass", :renderdoc_on_failure do
@@ -140,19 +186,19 @@ it "renders the bloom pass", :renderdoc_on_failure do
 end
 ```
 
-When the example fails and RenderDoc is attached, the helper re-runs that example body once inside `RenderDoc.capture`, preserves the original failure, and prints the new `.rdc` path in RSpec's output. Do not apply the tag to examples with non-repeatable external side effects.
+When a tagged example fails and RenderDoc is attached, the integration runs the example body once more inside `RenderDoc.capture`, preserves the original failure, and reports the resulting `.rdc` path. Do not use the tag for examples with non-repeatable external side effects.
 
 ## Development
 
-Run the unit suite with:
+Run the unit suite:
 
 ```sh
 bundle exec rake
 ```
 
-The Linux integration spec is tagged `:renderdoc` and normally excluded. CI runs it under `renderdoccmd`, Xvfb, SDL2, and Mesa software OpenGL, then verifies both `GetNumCaptures` and the generated `.rdc` file.
+The Linux integration spec is tagged `:renderdoc` and excluded from the default suite. CI runs it under `renderdoccmd`, Xvfb, SDL2, and Mesa software OpenGL, then verifies the generated `.rdc` file through the in-application API.
 
-The ABI constants in `lib/renderdoc/native/generated.rb` come from RenderDoc v1.25's `renderdoc_app.h`. Regenerate them after reviewing an upstream header change:
+The ABI constants in `lib/renderdoc/native/generated.rb` are generated from RenderDoc v1.25's `renderdoc_app.h`. After reviewing an upstream header change, regenerate them with:
 
 ```sh
 ruby script/generate_native_api.rb path/to/renderdoc_app.h lib/renderdoc/native/generated.rb
