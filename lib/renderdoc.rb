@@ -3,6 +3,7 @@
 require_relative "renderdoc/version"
 require_relative "renderdoc/errors"
 require_relative "renderdoc/application"
+require_relative "renderdoc/frame_trigger"
 
 module RenderDoc
   class << self
