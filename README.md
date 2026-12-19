@@ -1,6 +1,26 @@
+<div align="center">
+
 # RenderDoc for Ruby
 
-[![Gem Version](https://badge.fury.io/rb/renderdoc.svg)](https://badge.fury.io/rb/renderdoc) [![Ruby](https://github.com/ydah/renderdoc/actions/workflows/main.yml/badge.svg)](https://github.com/ydah/renderdoc/actions/workflows/main.yml)
+<p align="center">
+  <a href="https://rubygems.org/gems/renderdoc"><img src="https://img.shields.io/gem/v/renderdoc?style=flat-square&amp;label=gem&amp;color=319e8c&amp;logo=rubygems&amp;logoColor=white" alt="RubyGems version"></a>
+  <a href="https://rubygems.org/gems/renderdoc"><img src="https://img.shields.io/gem/dt/renderdoc?style=flat-square&amp;label=downloads&amp;color=4d69af" alt="Total RubyGems downloads"></a>
+  <a href="renderdoc.gemspec"><img src="https://img.shields.io/badge/Ruby-3.2%2B-cc342d?style=flat-square&amp;logo=ruby&amp;logoColor=white" alt="Ruby &gt;= 3.2.0"></a>
+  <a href="https://github.com/ydah/renderdoc/actions/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/renderdoc/main.yml?style=flat-square&amp;branch=main&amp;label=CI" alt="CI status"></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-356aa0?style=flat-square" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ydah/renderdoc/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/renderdoc/codeql.yml?style=flat-square&amp;branch=main&amp;label=CodeQL" alt="CodeQL status"></a>
+  <a href="https://github.com/ydah/renderdoc/actions/workflows/zizmor.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/renderdoc/zizmor.yml?style=flat-square&amp;branch=main&amp;label=zizmor" alt="zizmor status"></a>
+  <a href="https://github.com/ydah/renderdoc/issues"><img src="https://img.shields.io/github/issues/ydah/renderdoc?style=flat-square&amp;label=issues" alt="Open issues"></a>
+</p>
+
+<p align="center">
+  <a href="#requirements">Requirements</a> · <a href="#installation">Installation</a> · <a href="#quick-start">Quick start</a> · <a href="#development">Development</a> · <a href="#license">License</a>
+</p>
+
+</div>
 
 `renderdoc` provides Ruby bindings for [RenderDoc](https://renderdoc.org/)'s in-application API. Use it to capture a specific block of GPU work, schedule frame captures, annotate captures, and open the replay UI from a Ruby application.
 
@@ -22,7 +42,7 @@ Add the gem to your `Gemfile`:
 gem "renderdoc"
 ```
 
-Until the first RubyGems release, install it directly from GitHub:
+To try an unreleased version, install it directly from GitHub:
 
 ```ruby
 gem "renderdoc", github: "ydah/renderdoc"
