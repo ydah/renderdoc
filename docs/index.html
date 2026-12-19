@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Capture a frame with RenderDoc | renderdoc</title>
+  <meta name="description" content="Ruby bindings for RenderDoc&#x27;s in-application API, with programmatic GPU frame capture and RSpec integration.">
+  <link rel="icon" href="./gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="./"><img src="./gem.svg" width="36" height="36" alt="">renderdoc</a>
+    <a href="./reference/">Reference Guide</a><a href="https://github.com/ydah/renderdoc">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>Capture a frame with RenderDoc</h1>
+    <p>Ruby bindings for RenderDoc&#x27;s in-application API, with programmatic GPU frame capture and RSpec integration.</p>
+    <div class="actions">
+      <a class="primary" href="#start">Get started <span aria-hidden="true">→</span></a>
+      <a href="./reference/">Reference Guide</a>
+    </div>
+  </div>
+  <div class="start" id="start">
+    <section>
+      <h2>Quick start</h2>
+      <p>Install from RubyGems with Ruby ≥ 3.2.0.</p>
+      <pre><code>gem install renderdoc</code></pre>
+      <a href="https://github.com/ydah/renderdoc#requirements">Requirements on GitHub</a>
+      <a href="https://rubygems.org/gems/renderdoc">Releases on RubyGems</a>
+    </section>
+    <section class="example">
+      <h2>Example <small>Ruby</small></h2>
+      <pre tabindex="0"><code>require "renderdoc"
+
+if RenderDoc.available?
+  RenderDoc.capture_path_template = "captures/my_app"
+
+  RenderDoc.capture(title: "Bloom pass") do
+    renderer.render(scene, camera)
+  end
+end</code></pre>
+      <a href="https://github.com/ydah/renderdoc#quick-start">View example on main <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/renderdoc">RubyGems</a>
+  <a href="https://github.com/ydah/renderdoc#readme">README</a>
+  <a href="https://github.com/ydah/renderdoc/issues">Issues</a>
+</footer>
+</body>
+</html>
