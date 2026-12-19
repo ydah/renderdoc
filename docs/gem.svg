@@ -1,8 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
-  <title>renderdoc</title>
-  <path fill="#a6213e" d="M22 4h36l19 23-6 33-31 18L9 60 3 27Z"/>
-  <path fill="#d83b7f" d="M3 27 22 4h36l19 23-37-12Z"/>
-  <path fill="#7b181c" d="M9 60 3 27l15 28 22 23Z"/>
-  <path fill="#d12961" d="m71 60 6-33-15 28-22 23Z"/>
-  <path d="M23 28h34v25H23z M24 48l10-11 9 10 5-5 8 9 M47 34h1" fill="none" stroke="white" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" stroke-linecap="round" stroke-linejoin="round">
+  <title>renderdoc — Frame capture shutter</title>
+  <path stroke="#348B9A" stroke-width="6" fill="none" d="M8 29V9H28M72 9H92V29M92 71V91H72M28 91H8V71"/>
+  <g transform="rotate(0 50 50)"><path fill="#245E91" d="M50 12 81 31 42 31Z"/></g>
+  <g transform="rotate(60 50 50)"><path fill="#1683B2" d="M50 12 81 31 42 31Z"/></g>
+  <g transform="rotate(120 50 50)"><path fill="#14B8B6" d="M50 12 81 31 42 31Z"/></g>
+  <g transform="rotate(180 50 50)"><path fill="#53CFBB" d="M50 12 81 31 42 31Z"/></g>
+  <g transform="rotate(240 50 50)"><path fill="#19A694" d="M50 12 81 31 42 31Z"/></g>
+  <g transform="rotate(300 50 50)"><path fill="#0F7383" d="M50 12 81 31 42 31Z"/></g>
+  <ellipse fill="#EE435B" cx="50" cy="50" rx="11" ry="11"/>
 </svg>
